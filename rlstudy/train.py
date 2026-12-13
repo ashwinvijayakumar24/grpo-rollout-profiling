@@ -41,6 +41,7 @@ DEFAULTS: dict = {
         "gpu_memory_utilization": 0.3,
         "sleep_mode": False,          # must stay off for sync_every > 1 (NOTES.md)
         "sync_every": 1,
+        "max_model_len": None,        # None = model default (131K for Llama 3.2); smaller GPUs need a cap
     },
     "save_final_to": None,            # directory to save the trained model (bf16) for held-out eval
     "timing": {
@@ -116,6 +117,7 @@ def build_grpo_config(config: dict, out_dir: Path):
         vllm_mode="colocate",
         vllm_gpu_memory_utilization=r["gpu_memory_utilization"],
         vllm_enable_sleep_mode=r["sleep_mode"],
+        **({"vllm_max_model_length": r["max_model_len"]} if r.get("max_model_len") else {}),
         logging_steps=1,
         report_to="none",
         save_strategy="no",
