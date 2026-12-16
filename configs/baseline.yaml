@@ -1,4 +1,4 @@
-# Baseline GRPO run that every experiment varies from. See PLAN.md and DECISIONS.md.
+# Baseline GRPO run that every experiment varies from. See docs/PLAN.md and docs/DECISIONS.md.
 experiment: baseline
 model: Qwen/Qwen2.5-1.5B-Instruct
 dtype: bfloat16
@@ -11,7 +11,7 @@ lora:
 grpo:
   prompts_per_step: 8      # B
   num_generations: 8       # G -> 64 completions per step
-  micro_batch: 8           # completions per loss forward; 64 OOMs, 16 OOMs next to vLLM (PROGRESS.md)
+  micro_batch: 8           # completions per loss forward; 64 OOMs, 16 OOMs next to vLLM (docs/PROGRESS.md)
   max_completion_length: 256
   temperature: 1.0
   learning_rate: 1.0e-6

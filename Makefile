@@ -1,5 +1,5 @@
 # One-command entry points. GPU targets run on a CUDA machine (PACE: submit with
-# `make submit-<exp>` from the login node). See PLAN.md for what each experiment asks.
+# `make submit-<exp>` from the login node). See docs/PLAN.md for what each experiment asks.
 PY ?= python
 SPECS = configs/experiments
 
@@ -17,11 +17,13 @@ smoke-local:     ## 3 steps, tiny random model, HF generate: checks plumbing on 
 	  --set grpo.max_steps=3 --set grpo.prompts_per_step=2 --set grpo.num_generations=4 \
 	  --set grpo.max_completion_length=16 --set data.limit=16
 
+# Writes to scratch/ because completed runs are skipped, and results/ holds the published ones.
 baseline:        ## the instrumented baseline loop (E1 timing arm, 3 reps) on a CUDA GPU
-	$(PY) -m rlstudy.experiment $(SPECS)/E1_breakdown.yaml --arms baseline
+	$(PY) -m rlstudy.experiment $(SPECS)/E1_breakdown.yaml --arms baseline --results scratch/results
 
 analyze:         ## per-run summaries, per-arm stats, summary.md tables
-	$(PY) -m rlstudy.analyze results/*/
+	$(PY) -m rlstudy.analyze results/E[0-5]_*/
+	$(PY) -m rlstudy.heldout_summary
 
 figures:         ## every writeup figure that has results
 	$(PY) -m rlstudy.figures

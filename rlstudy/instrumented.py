@@ -54,7 +54,7 @@ class ProfiledGRPOTrainer(GRPOTrainer):
             raise ValueError("sync_every must be >= 1")
         if self.use_vllm and self.args.vllm_enable_sleep_mode and sync_every != 1:
             # Level-2 sleep discards vLLM's weights, so generate() re-pushes them every
-            # round regardless of our schedule (NOTES.md section 2).
+            # round regardless of our schedule (docs/DECISIONS.md, Risks, item 2).
             raise ValueError("sync_every > 1 is meaningless with vllm_enable_sleep_mode=True")
         if self.args.steps_per_generation != self.args.gradient_accumulation_steps or self.num_iterations != 1:
             raise ValueError("profiling assumes one generation round per optimizer step: "
