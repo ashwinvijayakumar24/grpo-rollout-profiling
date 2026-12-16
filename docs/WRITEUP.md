@@ -1,7 +1,7 @@
 # Where does GRPO training time go? A rollout-infrastructure profile
 
 > **Status:** complete (E0–E6). Every number traces to a file in `results/`; nothing
-> here is estimated.
+> here is estimated. File paths are relative to the repository root.
 
 ## Summary
 
@@ -36,10 +36,10 @@ format, and format-agnostic accuracy rose a modest 5 points (66 % → 71 %).
 |---|---|---|
 | GPU / driver / CUDA | NVIDIA H100 80GB HBM3, driver 615.71.09, torch 2.13.0+cu129 | `results/E1_breakdown/baseline/rep0/run.json` → `env` |
 | Model | Qwen2.5-1.5B-Instruct, full fine-tune, bf16 mixed precision | `configs/baseline.yaml` |
-| Framework | TRL 1.14.2 `GRPOTrainer`, vLLM 0.30.0 colocated on the same GPU | DECISIONS.md |
+| Framework | TRL 1.14.2 `GRPOTrainer`, vLLM 0.30.0 colocated on the same GPU | [DECISIONS.md](DECISIONS.md) |
 | Task | GSM8K, 1,000 frozen training problems (seed 0) | `data/gsm8k_subset/manifest.json` |
 | Reward | exact match on the number after `####` (1.0), plus 0.1 for the `#### <n>` format | `rlstudy/reward.py` |
-| Batch | 8 prompts × 8 samples = 64 completions per step, max 256 new tokens; one generation round per step, loss computed in 4 micro-batches of 16 (64 at once ran out of memory) | `configs/baseline.yaml` |
+| Batch | 8 prompts × 8 samples = 64 completions per step, max 256 new tokens; one generation round per step, loss computed in 8 micro-batches of 8 (64 at once ran out of memory, and so did 16 next to vLLM) | `configs/baseline.yaml` |
 | KL / reference model | none (`beta = 0`) | `configs/baseline.yaml` |
 
 ## 2. Methodology
@@ -103,7 +103,7 @@ Source: `results/E1_breakdown/baseline/arm_summary.json` (job 13930286, H100 80G
 HBM3, 3 reps × 50 steps, first 2 steps of each dropped). Mean ± sample standard
 deviation across reps.
 
-![E1 breakdown](results/figures/E1_breakdown.png)
+![E1 breakdown](../results/figures/E1_breakdown.png)
 
 | Stage | Share of step time | Seconds per step |
 |---|---|---|
@@ -175,7 +175,7 @@ correct rose from 0.309 ± 0.013 over the first 10 steps to 0.588 ± 0.061 over 
 last 10. This is the training batch, not a held-out evaluation, and the study does
 not chase accuracy.
 
-![E1 reward](results/figures/E1_reward.png)
+![E1 reward](../results/figures/E1_reward.png)
 
 ## 4. E2: Rollout throughput vs samples per prompt
 
@@ -187,8 +187,8 @@ Source: `results/E2_group_size/{G4,G8,G16}/arm_summary.json` (job 13930287, arms
 interleaved on one GPU, 3 reps each). Prompts per step stay at 8, so G = 4, 8, 16
 means 32, 64, 128 completions per step.
 
-![E2 throughput](results/figures/E2_throughput.png)
-![E2 breakdown](results/figures/E2_breakdown.png)
+![E2 throughput](../results/figures/E2_throughput.png)
+![E2 breakdown](../results/figures/E2_breakdown.png)
 
 | G | Completions | Step (s) | Rollout (s) | Trainer side (s) | Generated tok/s | Rollout share | Zero-signal groups |
 |---|---|---|---|---|---|---|---|
@@ -230,7 +230,7 @@ Source: `results/E3_gen_length/{len128,len512}/arm_summary.json` (job 13930288, 
 arms interleaved on one GPU, 3 reps each). The 256-token row is E1's baseline from a
 different job (13930286) on the same node type, so compare it with care.
 
-![E3 breakdown](results/figures/E3_breakdown.png)
+![E3 breakdown](../results/figures/E3_breakdown.png)
 
 | Cap | Step (s) | Rollout share | Rollout (s) | Generated tok/s | Mean length | Longest length | Slot occupancy | Hit the cap |
 |---|---|---|---|---|---|---|---|---|
@@ -274,7 +274,7 @@ arms interleaved on one GPU, 3 reps × 64 steps each); GPU busy fractions from
 a sync step for both schedules). vLLM sleep mode was off in every arm: with it on, TRL re-pushes the weights before
 every generation regardless of schedule ([`vllm_generation.py#L586-L590`](https://github.com/huggingface/trl/blob/a01dc41fb1f09d56d8709c3ea2a2868f8c035560/trl/generation/vllm_generation.py#L586-L590)).
 
-![E4 sync per step](results/figures/E4_sync_per_step.png)
+![E4 sync per step](../results/figures/E4_sync_per_step.png)
 
 | Sync every | Step (s) | Sync per step (s) | Cost of one sync (s) | Syncs counted | GPU busy during sync | Correct, first 10 → last 10 steps |
 |---|---|---|---|---|---|---|
@@ -301,7 +301,7 @@ every generation regardless of schedule ([`vllm_generation.py#L586-L590`](https:
   Two measured facts suggest where the headroom is: the GPU work in a sync is about
   3.5 ms, and the sync takes about 180 ms. *(Speculative: batching all tensors into one
   `load_weights` call, or copying one flat buffer, should close much of that gap. Not
-  built or measured here; see FUTURE.md.)*
+  built or measured here; see [FUTURE.md](FUTURE.md).)*
 - *Staleness has a learning cost.* With k = 16, the sampler generates steps 1–15 from
   the starting weights, while the trainer has moved on. TRL's importance-sampling
   correction reweights for this, but early correctness was lower (0.243 vs 0.314 over
@@ -317,9 +317,9 @@ that HF generate does not need.**
 
 Source: `results/E5_backend/{vllm,hf_generate}/arm_summary.json` (job 13931904, arms
 interleaved on one GPU, 3 reps each). SGLang was dropped: TRL has no SGLang path
-(DECISIONS.md, FUTURE.md).
+([DECISIONS.md](DECISIONS.md), [FUTURE.md](FUTURE.md)).
 
-![E5 breakdown](results/figures/E5_breakdown.png)
+![E5 breakdown](../results/figures/E5_breakdown.png)
 
 | Backend | Step (s) | Rollout (s) | Generated tok/s | Trainer side (s) | ↳ old-log-prob pass (s) | Weight sync (s) | Correct, last 10 steps |
 |---|---|---|---|---|---|---|---|

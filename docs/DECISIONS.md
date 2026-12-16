@@ -1,7 +1,8 @@
 # Decisions
 
-Status: Phase 0 decision, 2026-10-08. Waiting for Ashwin's sign-off before building
-(PLAN.md checkpoint). Source links point at these pinned commits:
+Status: decided on 2026-10-08, before any code was written. The study was completed on
+this stack. Version facts are as of that date, and the update at the end records what the
+first GPU job settled. Source links point at these pinned commits:
 
 | Project | Version | Commit |
 |---|---|---|

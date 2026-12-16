@@ -1,6 +1,9 @@
 # RL Rollout-Infrastructure Study — Plan
 
-Status: planning (2026-10-08). Nothing has been run yet. Every number in this file
+> This is the plan as written on 2026-10-08, before anything ran. The results are in
+> [WRITEUP.md](WRITEUP.md), and some differ from what is expected here.
+
+Every number in this file
 is a planning estimate and is labelled as one; none of them may appear in WRITEUP.md.
 
 ## 1. The goal in one paragraph

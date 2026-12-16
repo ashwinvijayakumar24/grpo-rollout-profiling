@@ -15,6 +15,7 @@ Ideas that came up and were deliberately not pursued, so the study stays small.
   First thing to build if this study continues.
 - **Slot refill / length bucketing in rollout.** E3 measured 40 % decode-slot occupancy
   at a 512-token cap.
-- **Held-out evaluation.** Reward curves here are training-batch correctness; a
-  held-out GSM8K eval (the frozen 200-problem split exists) would show whether the
-  E4 staleness effect is real. More reps would also settle it.
+- **Held-out evaluation of the E4 arms.** E6 scored the baseline configuration on
+  held-out problems, but the E4 sync intervals were compared only on training-batch
+  correctness. Scoring those arms the same way, with more reps, would show whether the
+  staleness effect is real.

@@ -9,7 +9,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Training stack. Versions match DECISIONS.md. On PACE, torch and vllm come from
+# Training stack. Versions match docs/DECISIONS.md. On PACE, torch and vllm come from
 # the cu129 wheels installed by scripts/setup_pace_env.sh, not from these lines.
 train = [
     "torch==2.13.0",

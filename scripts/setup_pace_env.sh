@@ -5,7 +5,7 @@
 #   nohup bash scripts/setup_pace_env.sh > logs/setup_env.log 2>&1 &
 #
 # The env lives in project storage, not $HOME (small quota), and is separate from the
-# `llm` env the LoRA project's jobs use. Versions are the DECISIONS.md pin set.
+# `llm` env the LoRA project's jobs use. Versions are the docs/DECISIONS.md pin set.
 # Ends with SETUP_DONE on success.
 set -euo pipefail
 
